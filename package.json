@@ -1,0 +1,22 @@
+{
+  "name": "academic-figure-svg-reconstruction",
+  "version": "1.0.0",
+  "description": "科研机制图高保真 SVG 复刻工具",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node src/index.js",
+    "test": "node --test tests/**/*.test.js",
+    "test:unit": "node --test tests/unit/**/*.test.js",
+    "test:system": "node --test tests/system/**/*.test.js"
+  },
+  "keywords": ["svg", "academic", "figure", "reconstruction"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "dotenv": "^16.4.5",
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {}
+}
