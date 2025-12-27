@@ -1,4 +1,5 @@
 import { getModel } from '../config/gemini.js';
+import puterAdapter from '../config/puter-adapter.js';
 import { imageToBase64 } from '../utils/image.js';
 import fs from 'fs/promises';
 
@@ -7,9 +8,12 @@ import fs from 'fs/promises';
  * 使用 LLM 理解图片结构，不生成 SVG，只生成结构描述
  */
 export class ImageAnalyzer {
-  constructor(promptPath = 'prompts/科研框图.txt') {
+  constructor(promptPath = 'prompts/科研框图.txt', usePuter = true) {
     this.promptPath = promptPath;
-    this.model = getModel();
+    this.usePuter = usePuter; // 默认使用 Puter.js
+    if (!usePuter) {
+      this.model = getModel();
+    }
   }
 
   /**
@@ -28,7 +32,6 @@ export class ImageAnalyzer {
    */
   async analyze(imagePath) {
     try {
-      const base64Image = await imageToBase64(imagePath);
       const prompt = await this.loadPrompt();
       
       // 构建分析请求
@@ -72,17 +75,31 @@ ${prompt}
 只输出 JSON，不要其他内容。
 `;
 
-      const result = await this.model.generateContent([
-        {
-          inlineData: {
-            mimeType: 'image/jpeg',
-            data: base64Image
-          }
-        },
-        { text: analysisPrompt }
-      ]);
+      let response;
 
-      const response = result.response.text();
+      if (this.usePuter) {
+        // 使用 Puter.js（免费无限制）
+        console.log('🚀 使用 Puter.js 调用 Gemini API...');
+        response = await puterAdapter.analyzeImage(
+          imagePath,
+          analysisPrompt,
+          'gemini-3-flash-preview'
+        );
+      } else {
+        // 使用原始 Gemini API
+        console.log('🔑 使用 Gemini API Key...');
+        const base64Image = await imageToBase64(imagePath);
+        const result = await this.model.generateContent([
+          {
+            inlineData: {
+              mimeType: 'image/jpeg',
+              data: base64Image
+            }
+          },
+          { text: analysisPrompt }
+        ]);
+        response = result.response.text();
+      }
       
       // 提取 JSON（去除可能的 markdown 代码块标记）
       const jsonMatch = response.match(/\{[\s\S]*\}/);

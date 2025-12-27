@@ -11,7 +11,7 @@ if (!API_KEY) {
 
 const genAI = new GoogleGenerativeAI(API_KEY);
 
-export const getModel = (modelName = 'gemini-2.0-flash-exp') => {
+export const getModel = (modelName = 'gemini-1.5-flash') => {
   return genAI.getGenerativeModel({ model: modelName });
 };
 

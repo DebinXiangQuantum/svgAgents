@@ -70,9 +70,9 @@ describe('System Integration Tests', () => {
 });
 
 describe('Module Integration', () => {
-  it('should integrate composer with templates', () => {
-    const { SVGComposer } = require('../../src/modules/composer.js');
-    const { RoundedRectBox } = require('../../src/templates/flat.js');
+  it('should integrate composer with templates', async () => {
+    const { SVGComposer } = await import('../../src/modules/composer.js');
+    const { RoundedRectBox } = await import('../../src/templates/flat.js');
     
     const composer = new SVGComposer();
     const box = new RoundedRectBox({ x: 0, y: 0, width: 100, height: 100, label: 'Test' });

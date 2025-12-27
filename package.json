@@ -6,17 +6,28 @@
   "type": "module",
   "scripts": {
     "dev": "node src/index.js",
-    "test": "node --test tests/**/*.test.js",
+    "server": "node server/index.js",
+    "test": "node --test tests/unit/**/*.test.js tests/system/**/*.test.js",
     "test:unit": "node --test tests/unit/**/*.test.js",
-    "test:system": "node --test tests/system/**/*.test.js"
+    "test:system": "node --test tests/system/**/*.test.js",
+    "test:integration": "node --test tests/integration/**/*.test.js",
+    "test:all": "npm run test:unit && npm run test:system && npm run test:integration"
   },
-  "keywords": ["svg", "academic", "figure", "reconstruction"],
+  "keywords": [
+    "svg",
+    "academic",
+    "figure",
+    "reconstruction"
+  ],
   "author": "",
   "license": "MIT",
   "dependencies": {
     "@google/generative-ai": "^0.21.0",
+    "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "sharp": "^0.33.5"
-  },
-  "devDependencies": {}
+    "express": "^4.22.1",
+    "multer": "^1.4.5-lts.1",
+    "sharp": "^0.33.5",
+    "node-fetch": "^3.3.2"
+  }
 }

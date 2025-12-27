@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>科研机制图 SVG 复刻系统</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 头部 -->
+    <header class="header">
+      <h1>📐 科研机制图 SVG 复刻系统</h1>
+      <p class="subtitle">Academic Figure SVG Reconstruction System</p>
+    </header>
+
+    <!-- 主要内容区 -->
+    <div class="main-content">
+      <!-- 左侧：上传和控制面板 -->
+      <aside class="sidebar">
+        <div class="panel">
+          <h2>📤 上传图片</h2>
+          
+          <!-- 文件上传 -->
+          <div class="upload-area" id="uploadArea">
+            <input type="file" id="fileInput" accept="image/*" hidden>
+            <div class="upload-placeholder">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <p>点击或拖拽图片到此处</p>
+              <span class="file-hint">支持 JPG, PNG, WebP</span>
+            </div>
+          </div>
+
+          <!-- Prompt 选择 -->
+          <div class="form-group">
+            <label for="promptSelect">选择 Prompt 模板：</label>
+            <select id="promptSelect">
+              <option value="prompts/科研框图.txt">科研框图（标准）</option>
+              <option value="prompts/科研机制.txt">科研机制（渐变/弧线）</option>
+              <option value="prompts/科研机制-3D框图.txt">科研机制（3D）</option>
+            </select>
+          </div>
+
+          <!-- 操作按钮 -->
+          <div class="button-group">
+            <button id="analyzeBtn" class="btn btn-primary" disabled>
+              <span class="btn-icon">🔍</span> 分析结构
+            </button>
+            <button id="generateBtn" class="btn btn-success" disabled>
+              <span class="btn-icon">🎨</span> 生成 SVG
+            </button>
+          </div>
+
+          <!-- 状态显示 -->
+          <div id="statusPanel" class="status-panel" style="display: none;">
+            <div class="status-item">
+              <span class="status-label">会话 ID:</span>
+              <span id="sessionId" class="status-value">-</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">区域数量:</span>
+              <span id="regionCount" class="status-value">-</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">修正次数:</span>
+              <span id="correctionCount" class="status-value">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 修正面板 -->
+        <div class="panel" id="correctionPanel" style="display: none;">
+          <h2>🔧 交互修正</h2>
+          
+          <div class="form-group">
+            <label for="feedbackInput">修正意见：</label>
+            <textarea 
+              id="feedbackInput" 
+              rows="4" 
+              placeholder="例如：左侧的圆柱体需要更立体，顶面应该更明显"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="elementIdInput">目标元素 ID（可选）：</label>
+            <input 
+              type="text" 
+              id="elementIdInput" 
+              placeholder="例如：cylinder_left_1"
+            >
+            <small>点击 SVG 中的元素可自动填充</small>
+          </div>
+
+          <div class="button-group">
+            <button id="correctBtn" class="btn btn-warning">
+              <span class="btn-icon">✏️</span> 修正
+            </button>
+            <button id="undoBtn" class="btn btn-secondary">
+              <span class="btn-icon">↶</span> 撤销
+            </button>
+          </div>
+        </div>
+
+        <!-- 下载面板 -->
+        <div class="panel" id="downloadPanel" style="display: none;">
+          <h2>💾 导出</h2>
+          <button id="downloadBtn" class="btn btn-info btn-block">
+            <span class="btn-icon">⬇️</span> 下载 SVG
+          </button>
+        </div>
+      </aside>
+
+      <!-- 右侧：SVG 预览区 -->
+      <main class="preview-area">
+        <div class="preview-header">
+          <h2>🖼️ SVG 预览</h2>
+          <div class="preview-controls">
+            <button id="zoomInBtn" class="icon-btn" title="放大">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <line x1="11" y1="8" x2="11" y2="14"></line>
+                <line x1="8" y1="11" x2="14" y2="11"></line>
+              </svg>
+            </button>
+            <button id="zoomOutBtn" class="icon-btn" title="缩小">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <line x1="8" y1="11" x2="14" y2="11"></line>
+              </svg>
+            </button>
+            <button id="resetZoomBtn" class="icon-btn" title="重置">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        
+        <div class="preview-container" id="previewContainer">
+          <div class="preview-placeholder">
+            <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <p>上传图片后，生成的 SVG 将显示在这里</p>
+          </div>
+          <div id="svgDisplay" class="svg-display" style="display: none;"></div>
+        </div>
+
+        <!-- 结构信息面板 -->
+        <div id="structurePanel" class="structure-panel" style="display: none;">
+          <h3>📊 结构信息</h3>
+          <div id="structureInfo"></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- 日志面板 -->
+    <div class="log-panel" id="logPanel">
+      <div class="log-header">
+        <h3>📝 操作日志</h3>
+        <button id="clearLogBtn" class="icon-btn">清空</button>
+      </div>
+      <div id="logContent" class="log-content"></div>
+    </div>
+  </div>
+
+  <!-- 加载提示 -->
+  <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+    <div class="loading-spinner"></div>
+    <p id="loadingText">处理中...</p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
